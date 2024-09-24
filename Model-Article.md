@@ -18,9 +18,11 @@ However, both of the input files are locally converted in the PDBQT format, spec
  - PDBQT (Protein Data Bank, Partial Charge, & Atom Type): a modified version of the PDB file format ; extending it by adding partial charges and docking-specific atom types.
 ## 2. First approach
 ### 2.1. State of the Art
-Designing protein receptors with enhanced binding specificity is a central challenge in computational biology and drug discovery. Traditional methods often involve labor-intensive processes like directed evolution and high-throughput screening, which are time-consuming and costly. Computational approaches have sought to streamline this process by predicting protein-ligand interactions using molecular dynamics simulations and structure-based drug design.
 
-Recent advances leverage machine learning and deep learning techniques to predict binding affinities and generate novel protein structures. Tools like AlphaFold have revolutionized protein structure prediction, while generative models have begun to explore the vast space of possible protein mutations. However, integrating these models with docking simulations to directly optimize binding specificity remains an emerging area of research.
+The issue we're trying to adress is for sure a central challenge in computational biology, and indeed, since some years, science is already able to use molecular dynamics simulations and structure-based algorithms to design new proteins. Since the AI revolution, machine learning and deep learning techniques are also integrated in the process to do plenty of predictive tasks that could have been terrible to do otherwise, even with the cutting-edge bruteforce algorithms. Tools like AlphaFold have revolutionized protein structure prediction, while generative and diffusion models have begun to explore the vast space of possible protein mutations. However, this field lacks a tool that would effectively and simply combine a docking model and a mutation generator !
+
+
+[...] about attempts, precursors and 
 
 ### 2.2. But what is a transformer ?
 Transformers are a class of deep learning models introduced in the field of natural language processing (NLP) but have since found applications across various domains. The core innovation of transformers is the self-attention mechanism, which allows the model to weigh the relevance of different parts of the input data when making predictions. This is particularly useful for capturing long-range dependencies in sequential data.

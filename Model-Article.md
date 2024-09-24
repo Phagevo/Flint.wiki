@@ -22,12 +22,13 @@ However, both of the input files are locally converted in the PDBQT format, spec
 The issue we're trying to adress is for sure a central challenge in computational biology, and indeed, since some years, science is already able to use molecular dynamics simulations and structure-based algorithms to design new proteins. Since the AI revolution, machine learning and deep learning techniques are also integrated in the process to do plenty of predictive tasks that could have been terrible to do otherwise, even with the cutting-edge bruteforce algorithms. Tools like AlphaFold have revolutionized protein structure prediction, while generative and diffusion models have begun to explore the vast space of possible protein mutations. However, this field lacks a tool that would effectively and simply combine a docking model and a mutation generator !
 
 
-[...] about attempts, precursors and 
+> [!NOTE]  
+> Additionnal information needed about attempts, precursors and related projects
 
 ### 2.2. But what is a transformer ?
-Transformers are a class of deep learning models introduced in the field of natural language processing (NLP) but have since found applications across various domains. The core innovation of transformers is the self-attention mechanism, which allows the model to weigh the relevance of different parts of the input data when making predictions. This is particularly useful for capturing long-range dependencies in sequential data.
+> Transformers are a class of deep learning models introduced in the field of natural language processing (NLP) but have since found applications across various domains. The core innovation of transformers is the self-attention mechanism, which allows the model to weigh the relevance of different parts of the input data when making predictions. This is particularly useful for capturing long-range dependencies in sequential data.
 
-In the context of protein modeling, transformers can process amino acid sequences and structural information to predict properties like folding patterns or binding sites. By treating protein sequences similarly to sentences in a language, transformers can learn complex patterns and relationships that govern protein behavior.
+> In the context of protein modeling, transformers can process amino acid sequences and structural information to predict properties like folding patterns or binding sites. By treating protein sequences similarly to sentences in a language, transformers can learn complex patterns and relationships that govern protein behavior.
 ### 2.3. PocketGen Overview
 ## 3. Dive into the Model core
 ### 3.1. Features space

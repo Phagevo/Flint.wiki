@@ -82,32 +82,49 @@ These features are important because they give the model information about how w
 Notes ::--> dim(features) == 38 for all possible atoms including C*, C, Se ...
 ### 3.2. Scoring function
 
-The scoring function is Flint's way of evaluating how good a particular protein pocket design is. It combines several factors to give an overall score that guides the optimization process.
+The scoring function is Flint's way of evaluating how good a particular protein pocket design is. It combines several factors to give an overall score that guides the optimization process. 
 
 **Components of the Scoring Function:**
 
-* Binding Affinity (Docking Score):
+* Binding Affinity (Docking Score, the most important constraint):
 
 AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
-Structural Validity Penalties:
+* Structural Validity Penalties:
 
-* Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
+Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
 
 Realistic Bond Lengths and Angles: Enforces that the chemical bonds and angles in the protein follow known chemical standards.
 
 Protein Stability: Maintains the overall structure necessary for the protein to function properly.
-
-* Sequence-Structure Consistency:
-
-Compatibility Between Sequence and Structure: Ensures that the amino acid sequence can fold into the predicted three-dimensional structure.
 
 * Regularization Terms:
 
 Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
 
 
+### 3.3. Optimization process (previously called Gradient descent)
 
-### 3.3. Gradient descent
+PocketGen uses an optimization process to iteratively improve protein pocket designs. This process involves making small changes to the protein (mutations) and evaluating their effects.
+
+Steps in the Optimization Process:
+
+- Initialization:
+
+Start with an initial protein structure and sequence, possibly based on the original protein or a previous design.
+Mutation Generation:
+
+The model proposes changes to the amino acid sequence and predicts how these changes affect the protein's structure.
+- Evaluation:
+
+Use the scoring function to assess the new design, focusing on binding affinity and structural validity.
+- Feedback and Adjustment:
+
+Based on the evaluation, the model adjusts its parameters to favor mutations that improve the score.
+- Iteration:
+
+Repeat the process, refining the protein pocket design over multiple cycles.
+
+
 ## 4. Current results
 ### 4.1. Descriptive Statistics
 ### 4.2. Flaws and perspectives

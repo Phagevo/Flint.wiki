@@ -86,10 +86,11 @@ The scoring function is Flint's way of evaluating how good a particular protein 
 
 **Components of the Scoring Function:**
 
-* Binding Affinity (Docking Score, the most important constraint):
+1. Binding Affinity (Docking Score, the most important constraint):
 
-AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
-* Structural Validity Penalties:
+- AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
+
+2. Structural Validity Penalties:
 
 - Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
 
@@ -97,7 +98,7 @@ AutoDock Vina Score: This score predicts how well the ligand fits into the prote
 
 - Protein Stability: Maintains the overall structure necessary for the protein to function properly.
 
-* Regularization Terms:
+3. Regularization Terms:
 
 - Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
 
@@ -108,21 +109,21 @@ PocketGen uses an optimization process to iteratively improve protein pocket des
 
 Steps in the Optimization Process:
 
-- Initialization:
+1. Initialization:
 
-Start with an initial protein structure and sequence, possibly based on the original protein or a previous design.
+- Start with an initial protein structure and sequence, possibly based on the original protein or a previous design.
 Mutation Generation:
 
-The model proposes changes to the amino acid sequence and predicts how these changes affect the protein's structure.
-- Evaluation:
+- The model proposes changes to the amino acid sequence and predicts how these changes affect the protein's structure.
+2. Evaluation:
 
-Use the scoring function to assess the new design, focusing on binding affinity and structural validity.
-- Feedback and Adjustment:
+- Use the scoring function to assess the new design, focusing on binding affinity and structural validity.
+3. Feedback and Adjustment:
 
-Based on the evaluation, the model adjusts its parameters to favor mutations that improve the score.
-- Iteration:
+- Based on the evaluation, the model adjusts its parameters to favor mutations that improve the score.
+4. Iteration:
 
-Repeat the process, refining the protein pocket design over multiple cycles.
+- Repeat the process, refining the protein pocket design over multiple cycles.
 
 
 ## 4. Current results

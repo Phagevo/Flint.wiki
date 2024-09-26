@@ -91,15 +91,15 @@ The scoring function is Flint's way of evaluating how good a particular protein 
 AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
 * Structural Validity Penalties:
 
-Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
+- Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
 
-Realistic Bond Lengths and Angles: Enforces that the chemical bonds and angles in the protein follow known chemical standards.
+- Realistic Bond Lengths and Angles: Enforces that the chemical bonds and angles in the protein follow known chemical standards.
 
-Protein Stability: Maintains the overall structure necessary for the protein to function properly.
+- Protein Stability: Maintains the overall structure necessary for the protein to function properly.
 
 * Regularization Terms:
 
-Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
+- Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
 
 
 ### 3.3. Optimization process (previously called Gradient descent)

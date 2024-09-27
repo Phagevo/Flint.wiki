@@ -32,99 +32,53 @@ The issue we're trying to adress is for sure a central challenge in computationa
 
 ### 2.3. PocketGen Overview
 
-PocketGen is a computational tool designed to create protein pockets that bind specifically to target ligand molecules. In simple terms, think of a protein pocket as a custom-made glove that fits a particular hand (the ligand) perfectly. Designing such a pocket is challenging because it involves predicting both the amino acid sequence and the three-dimensional structure of the protein region that interacts with the ligand.
+PocketGen is a generation model designed to create protein pockets that bind specifically to target ligand molecules, that tackles this task by generating simultaneously both the amino acid sequence and the atomic structure of the protein pocket. This ensures that the sequence can fold into the desired structure and interact effectively with the ligand.
 
-PocketGen tackles this task by:
+> - Graph-Based Representation: The protein-ligand complex is represented as a graph, where nodes represent atoms or residues, and edges represent the interactions between them. This flexible representation allows the model to handle different sizes and types of molecules efficiently.
 
-- Simultaneous Sequence and Structure Generation: It generates both the amino acid sequence and the atomic structure of the protein pocket at the same time. This ensures that the sequence can fold into the desired structure and interact effectively with the ligand.
+> - Sequence Refinement with Protein Language Models: To ensure that the generated amino acid sequence is compatible with the predicted structure, PocketGen uses a protein language model (pLM). This model refines the sequence predictions based on known patterns in protein sequences, improving the likelihood that the protein will fold correctly.
 
-- Multi-Level Interaction Modeling: PocketGen considers interactions at both the atomic level and the larger amino acid (residue) level. This means it looks at how individual atoms interact, as well as how groups of atoms (residues) influence each other and the ligand.
-
-- Graph-Based Representation: The protein-ligand complex is represented as a graph, where nodes represent atoms or residues, and edges represent the interactions between them. This flexible representation allows the model to handle different sizes and types of molecules efficiently.
-
-- Sequence Refinement with Protein Language Models: To ensure that the generated amino acid sequence is compatible with the predicted structure, PocketGen uses a protein language model (pLM). This model refines the sequence predictions based on known patterns in protein sequences, improving the likelihood that the protein will fold correctly.
-
-Our project, Flint, builds upon PocketGen by integrating it with AutoDock Vina, a tool that predicts how well a ligand binds to a protein (the docking score). Flint uses this docking score directly in the optimization process, refining the generated protein pockets to enhance their binding specificity and strength toward the target ligand.
+> [!NOTE]  
+> Need to specify layers, parameters, etc... and verify the graph-based computing
 
 ## 3. Dive into the Model core
 
-Let's explore how Flint works at its core. We'll break down the main components that enable Flint to generate and optimize protein pockets effectively.
-
-
+> [!NOTE]  
+> No introduction here + this chapter (3) should be about PocketGen only
 
 ### 3.1. Features space
 
-The feature space is essentially the set of all the information that the model uses to understand and predict protein-ligand interactions.
+What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity and spacial coordinates.
 
-**Atom Representation:**
+> [!NOTE]  
+> Now this part needs to describe the features dictionary AND the featurizer function in maths terms
 
-- 38-Dimensional Feature Vectors: Each atom in the protein and the ligand is represented by a vector containing 38 different features. These features capture various chemical and physical properties necessary for accurate modeling.
+### 3.2. Loss function
 
-**Key Features Include:**
+> The scoring function is Flint's way of evaluating how good a particular protein pocket design is. It combines several factors to give an overall score that guides the optimization process. 
 
-- Atom Type: Identifies the element, such as carbon (C), nitrogen (N), oxygen (O), sulfur (S), selenium (Se), and special cases like modified carbons (C*).
+> **Components of the Scoring Function:**
 
-- Chemical Environment: Information about how the atom is bonded to others, which affects its reactivity and interactions.
+> 1. Binding Affinity (Docking Score, the most important constraint):
 
-- Partial Charge: Slight positive or negative charges on atoms influence how they interact with other charged or polar atoms.
+> - AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
 
-- Hybridization State: Describes the atom's electron configuration, affecting bond angles and molecular geometry.
+> 2. Structural Validity Penalties:
 
-- Hydrophobicity: Indicates whether the atom is part of a hydrophobic (water-repelling) or hydrophilic (water-attracting) group.
+> - Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
 
-- Aromaticity: Identifies atoms in aromatic rings, important for certain types of interactions like stacking between ring structures.
+> - Realistic Bond Lengths and Angles: Enforces that the chemical bonds and angles in the protein follow known chemical standards.
 
-- Spatial Coordinates: The three-dimensional positions (x, y, z) of the atoms, crucial for understanding the molecule's shape and how it fits with others.
+> - Protein Stability: Maintains the overall structure necessary for the protein to function properly.
 
-These features are important because they give the model information about how well the ligand will fit into the protein.
+> 3. Regularization Terms:
 
+> - Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
 
-Notes ::--> dim(features) == 38 for all possible atoms including C*, C, Se ...
-### 3.2. Scoring function
+### 3.3. Gradient descent
 
-The scoring function is Flint's way of evaluating how good a particular protein pocket design is. It combines several factors to give an overall score that guides the optimization process. 
-
-**Components of the Scoring Function:**
-
-1. Binding Affinity (Docking Score, the most important constraint):
-
-- AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
-
-2. Structural Validity Penalties:
-
-- Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
-
-- Realistic Bond Lengths and Angles: Enforces that the chemical bonds and angles in the protein follow known chemical standards.
-
-- Protein Stability: Maintains the overall structure necessary for the protein to function properly.
-
-3. Regularization Terms:
-
-- Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
-
-
-### 3.3. Optimization process (previously called Gradient descent)
-
-PocketGen uses an optimization process to iteratively improve protein pocket designs. This process involves making small changes to the protein (mutations) and evaluating their effects.
-
-Steps in the Optimization Process:
-
-1. Initialization:
-
-- Start with an initial protein structure and sequence, possibly based on the original protein or a previous design.
-Mutation Generation:
-
-- The model proposes changes to the amino acid sequence and predicts how these changes affect the protein's structure.
-2. Evaluation:
-
-- Use the scoring function to assess the new design, focusing on binding affinity and structural validity.
-3. Feedback and Adjustment:
-
-- Based on the evaluation, the model adjusts its parameters to favor mutations that improve the score.
-4. Iteration:
-
-- Repeat the process, refining the protein pocket design over multiple cycles.
-
+> [!NOTE]  
+> Need to talk here about how the gradient is calculated
 
 ## 4. Current results
 ### 4.1. Descriptive Statistics

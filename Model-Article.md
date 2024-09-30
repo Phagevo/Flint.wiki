@@ -127,11 +127,6 @@ PocketGen is trained using a combination of losses: Sequence Loss (cross-entropy
 
 In the generation phase, PocketGen initializes the pocket region with estimated coordinates based on linear interpolations and extrapolations from known residues. The sequences are initialized with uniform distributions over amino acid types. The model performs three rounds of iterative refinement to generate the final pocket sequences and structures.
 
-#### Summary
-
-PocketGen represents a significant advancement in computational protein design by integrating an equivariant bilevel graph transformer with a sequence refinement module that leverages pretrained protein language models. By specifying the number of parameters, detailing each layer, and focusing on both sequence and structure generation, PocketGen effectively generates protein pockets with high binding affinity and structural validity. This detailed architecture allows the model to capture complex protein-ligand interactions and ensures that the generated pockets are both biologically viable and physically plausible.
-
-
 
 > - Graph-Based Representation: The protein-ligand complex is represented as a graph, where nodes represent atoms or residues, and edges represent the interactions between them. This flexible representation allows the model to handle different sizes and types of molecules efficiently.
 
@@ -208,6 +203,40 @@ By defining a rich feature space and a precise featurizer function, PocketGen eq
 > Now this part needs to describe the features dictionary AND the featurizer function in maths terms, DONE (to be verified)
 
 ### 3.2. Loss function
+
+### 3.2. Loss Function
+
+In PocketGen, the loss function is meticulously designed to guide the model in generating protein pockets that are both structurally accurate and effective in binding target ligands. It balances three critical components:
+
+$L = L_{\text{seq}} + \lambda_{\text{coord}} L_{\text{coord}} + \lambda_{\text{struct}} L_{\text{struct}},$
+
+where $L_{\text{seq}}$ is the sequence prediction loss, $L_{\text{coord}}$ is the coordinate prediction loss, and $L_{\text{struct}}$ is the structural regularization loss. The terms $\lambda_{\text{coord}}$ and $\lambda_{\text{struct}}$ are weighting factors that balance the contributions of each loss term.
+
+#### Sequence Prediction Loss ($L_{\text{seq}}$)
+
+This term encourages the model to predict the correct amino acid sequences for the pocket residues using cross-entropy loss:
+
+$L_{\text{seq}} = -\frac{1}{N} \sum_{i=1}^{N} p_i \log \hat{p}_i,$
+
+where $N$ is the number of residues, $p_i$ is the true amino acid (one-hot encoded), and $\hat{p}_i$ is the predicted probability distribution over amino acids.
+
+#### Coordinate Prediction Loss ($L_{\text{coord}}$)
+
+To ensure that the predicted atomic positions are accurate, the model employs the Huber loss function:
+
+$L_{\text{coord}} = \frac{1}{M} \sum_{j=1}^{M} \ell_\delta (\hat{X}_j, X_j),$
+
+where $M$ is the total number of atoms, $\hat{X}_j$ are the predicted coordinates, $X_j$ are the true coordinates, and $\ell_\delta(a,b)$ is the Huber loss defined as:
+
+$\ell_\delta(a, b) = \begin{cases} \frac{1}{2} (a - b)^2 & \text{if } |a - b| \leq \delta, \\ \delta |a - b| - \frac{1}{2} \delta^2 & \text{otherwise.} \end{cases}$
+
+#### Structural Regularization Loss ($L_{\text{struct}}$)
+
+This loss maintains chemical plausibility by penalizing deviations in bond lengths and angles from standard values:
+
+$L_{\text{struct}} = \sum_{\text{bonds}} \ell_\delta (\text{Predicted Length}, \text{Standard Length}) + \sum_{\text{angles}} \ell_\delta (\text{Predicted Angle}, \text{Standard Angle}).$
+
+By integrating these components, PocketGen effectively generates protein pockets that are sequence-accurate, structurally sound, and capable of binding target ligands. This balanced approach ensures that the designed proteins are both scientifically valid and practical for real-world applications.
 
 > The scoring function is Flint's way of evaluating how good a particular protein pocket design is. It combines several factors to give an overall score that guides the optimization process. 
 

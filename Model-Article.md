@@ -65,6 +65,8 @@ $$
 \phi(a_{i,j}) = h_{i,j} = \text{Concat}(f_{\text{atom}}(a_{i,j}), f_{\text{residue}}(a_i), f_{\text{pos}}(j), q_{i,j}, h_{i,j}, \text{hydro}_{i,j}, \text{arom}_{i,j}) 
 $$
 
+![image](https://github.com/user-attachments/assets/8a7a1208-d432-49db-a9fd-892e0dadf02e)
+
 To describe the interactions between atoms, PocketGen computes relative geometric features for pairs of connected blocks $(i, j)$. Basically, distance and euclidian distance are computed and then embedded using radial basis function (RBF) to create a continuous and differentiable representation. Here, $\beta$ is a scaling parameter, $\mu_k$ are the centers of the RBFs, and $K$ is the number of kernels :
 
 $$
@@ -93,12 +95,6 @@ $$
 ### 3.3. Gradient descent
 
 In the world of machine learning, one of the core objectives is to build models that make accurate predictions. However, building a perfect model isn't straightforward—it involves finding the optimal parameters (weights) that minimize errors, or in technical terms, minimize the "loss" of the model, that was defined previously. We cannot try all of the weights, since to find which one gives us the lowest loss function, we need another method to arrive at the minimum. 
-
-
-
-
-> [!NOTE]  
-> Need to talk here about how the gradient is calculated
 
 ## 4. Current results
 ### 4.1. Descriptive Statistics

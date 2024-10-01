@@ -43,52 +43,33 @@ Therefore, despite all this progress, a tool that can both simulate molecular do
 
 ### 2.2. But what is a transformer ?
 
-Transformers are a class of deep learning models that have significantly advanced the field of artificial intelligence, particularly in natural language processing. Introduced by Vaswani et al. in 2017, in one of the most known IA article ever published (Attention is all you need), the core innovation of transformers lies in their ability to handle sequences of data by focusing on the relationships between all elements simultaneously, rather than processing them sequentially. This is achieved through a mechanism known as self-attention, which allows the model to weigh the importance of different parts of the input data relative to each other when making predictions.
+Transformers are a class of deep learning models that have significantly advanced the field of artificial intelligence, particularly in natural language processing. Introduced by Vaswani et al. in 2017, in one of the most known IA article ever published (Attention is all you need), the core innovation of transformers lies in their ability to handle sequences of data by focusing on the relationships between all elements simultaneously, rather than processing them sequentially. This is achieved through a mechanism known as self-attention, which allows the model to weigh the importance of different parts of the input data relative to each other when making predictions. At the heart of the transformer architecture is the concept of encoding input data into continuous vector representations and then computing attention scores between these representations. Mathematically, for an input sequence of vectors, the model computes queries $Q$, keys $K$, and values $V$ using learnable weight matrices $W_Q$, $W_K$, and $W_V$. Then, it calculates a score that determines how much attention should be paid to each part of the input. This is done using the scaled dot-product attention formula, where $d_k$ is the dimension of the key vectors. The softmax function ensures that the attention weights sum up to one !
 
-At the heart of the transformer architecture is the concept of encoding input data into continuous vector representations and then computing attention scores between these representations. Mathematically, for an input sequence of vectors
+$$
+X = [x_1, x_2, \dots, x_n]
+$$
 
-$X = [x_1, x_2, \dots, x_n]$
+$$
+Q = X W_Q ; K = X W_K ; V = X W_V
+$$
 
-the model computes queries $Q$, keys $K$, and values $V$ using learnable weight matrices $W_Q$, $W_K$, and $W_V$:
+$$
+\text{Attention}(Q, K, V) = \text{softmax} \left( \frac{Q K^\top}{\sqrt{d_k}} \right) V
+$$
 
-$Q = X W_Q$, $K = X W_K$, $V = X W_V$
+Transformers are built by stacking multiple layers, each consisting of a self-attention mechanism followed by a position-wise feed-forward network. The self-attention allows the model to consider the entire sequence at once, capturing dependencies regardless of their distance in the sequence. The feed-forward network, typically implemented as two linear transformations with a non-linear activation in between, further processes the data at each position independently. Besides, an essential component of transformers is the multi-head-paradigm, where the attention mechanism is replicated multiple times (a "head" is a replication) with different parameter sets. This allows the model to capture various types of relationships in the data. If there are $h$ heads, each head computes its own attention as described above, and the results are concatenated and linearly transformed to produce the final output of the attention layer.
 
-The attention mechanism calculates a score that determines how much attention should be paid to each part of the input. This is done using the scaled dot-product attention formula:
+In a Graph Transformer, the self-attention mechanism is modified to incorporate the graph's connectivity. The attention is computed not just over a sequence but over the nodes in the graph, taking into account their connections ; and it can be adjusted to only consider neighboring nodes or to weigh nodes differently based on their distance or type of connection. For a graph $G = (V, E)$, where $V$ is the set of nodes and $E$ is the set of edges, the attention mechanism can be easily modified (see the expression below). Here, $Q_i$ and $K_j$ are the query and key vectors for nodes $i$ and $j (respectively) ; $e_{ij}$ represents the edge features between nodes $i$ and $j$, and finally $\phi(e_{ij})$ is a function that maps these edge features to a scalar that influences the attention score.
 
-$\text{Attention}(Q, K, V) = \text{softmax} \left( \frac{Q K^\top}{\sqrt{d_k}} \right) V$
+$$
+\text{Attention}(Q_i, K_j, e_{ij}) = \text{softmax} \left( \frac{Q_i K_j^\top + \phi(e_{ij})}{\sqrt{d_k}} \right)
+$$
 
-where $d_k$ is the dimension of the key vectors, and the softmax function ensures that the attention weights sum up to one.
-
-Transformers are built by stacking multiple layers, each consisting of a self-attention mechanism followed by a position-wise feed-forward network. The self-attention allows the model to consider the entire sequence at once, capturing dependencies regardless of their distance in the sequence. The feed-forward network, typically implemented as two linear transformations with a non-linear activation in between, further processes the data at each position independently.
-
-An essential component of transformers is the use of multi-head attention, where the attention mechanism is replicated multiple times (each replication is called a "head") with different parameter sets. This allows the model to capture various types of relationships in the data. If there are $h$ heads, each head computes its own attention as described above, and the results are concatenated and linearly transformed to produce the final output of the attention layer.
-
-In the context of protein modeling, transformers can be adapted to handle the complex structures of proteins. Proteins can be represented as graphs, where nodes represent atoms or amino acids, and edges represent the bonds or spatial proximities between them. To process such graph-structured data, the transformer architecture is extended to a Graph Transformer.
-
-In a Graph Transformer, the self-attention mechanism is modified to incorporate the graph's connectivity. The attention is computed not just over a sequence but over the nodes in the graph, taking into account their connections. The attention scores can be adjusted to only consider neighboring nodes or to weigh nodes differently based on their distance or type of connection.
-
-For a graph $G = (V, E)$, where $V$ is the set of nodes and $E$ is the set of edges, the attention mechanism can be modified as:
-
-$\text{Attention}(Q_i, K_j, e_{ij}) = \text{softmax} \left( \frac{Q_i K_j^\top + \phi(e_{ij})}{\sqrt{d_k}} \right)$
-
-Here, $Q_i$ and $K_j$ are the query and key vectors for nodes $i$ and $j$, respectively, $e_{ij}$ represents the edge features between nodes $i$ and $j$, and $\phi(e_{ij})$ is a function that maps these edge features to a scalar that influences the attention score.
-
-The layers in a Graph Transformer consist of:
-
-Node Embedding Layer: This layer transforms the raw features of each node (such as atom types, charges, etc.) into continuous vector representations suitable for processing by the model.
-Edge Embedding Layer: Similarly, this layer processes the features of the edges (such as bond types or distances) into vector representations.
-Graph Attention Layer: This is the core of the Graph Transformer, where the modified attention mechanism computes new representations for each node by attending to its neighbors, considering both node and edge features.
-Feed-Forward Network: After the attention mechanism, this network applies non-linear transformations to each node's representation, enhancing the model's expressive power.
-
-By stacking multiple layers of these components, the model can capture intricate patterns and relationships within the protein structure. Each layer allows the model to aggregate information from a broader neighborhood in the graph, enabling it to learn complex dependencies.
-The parameters that define the model include:
-Embedding Dimensions: The size of the vectors used to represent nodes and edges. For instance, each atom might be represented by a 38-dimensional vector capturing various chemical and physical properties.
-Number of Layers: The depth of the model, which determines how many times information is propagated and transformed through the network.
-Number of Attention Heads: The number of parallel attention mechanisms in each layer. Multiple heads allow the model to focus on different aspects of the data simultaneously.
-
-By integrating these components and carefully tuning these parameters, transformers can effectively model the complex, non-linear relationships inherent in protein structures. This makes them powerful tools for tasks such as protein design and predicting how proteins interact with ligands.
-
-In our project, we leverage this advanced architecture to enable Flint (but more on our model later),to learn from each mutant docking, optimizing the receptor's structure through iterative changes. By using a Graph Transformer, we can capture the subtle nuances of protein-ligand interactions, allowing us to generate receptors that bind significantly stronger to the ligand without relying on physical experiments at every step.
+There's different types of layers in a Graph Transformer, and the point is that by stacking multiple of these, the model can capture intricate patterns and relationships within the protein structure. Each layer allows the model to aggregate information from a broader neighborhood in the graph, enabling it to learn complex dependencies.
+ * Node Embedding Layers, transforms the raw features of each node (such as atom types, charges, etc.) into continuous vector representations suitable for processing by the model.
+ * Edge Embedding Layer: Similarly, this layer processes the features of the edges (such as bond types or distances) into vector representations.
+ * Graph Attention Layer: This is the core of the Graph Transformer, where the modified attention mechanism computes new representations for each node by attending to its neighbors, considering both node and edge features.
+ * Feed-Forward Network: After the attention mechanism, this network applies non-linear transformations to each node's representation, enhancing the model's expressive power.
 
 
 ### 2.3. PocketGen Overview

@@ -78,6 +78,10 @@ $$
 > [!NOTE]  
 > Need an introduction
 
+Loss functions play a key role in machine learning because they measure how far off a model's predictions are from the actual results. They provide a clear way to assess how well or poorly the model is doing. By calculating the error in predictions, the loss function gives a number that the model uses to improve itself.
+
+The main purpose of a loss function is to guide the model during training. As the model learns, it adjusts its internal settings to try and minimize the loss, which leads to better predictions. Without loss functions, there would be no systematic way for the model to improve its accuracy. Here is the loss function for our model:
+
 $$
 L = L_{\text{seq}} + \lambda_{\text{coord}} L_{\text{coord}} + \lambda_{\text{struct}} L_{\text{struct}}
 $$
@@ -94,10 +98,40 @@ $$
 
 ### 3.3. Gradient descent
 
-In the world of machine learning, one of the core objectives is to build models that make accurate predictions. However, building a perfect model isn't straightforward—it involves finding the optimal parameters (weights) that minimize errors, or in technical terms, minimize the "loss" of the model, that was defined previously. We cannot try all of the weights, since to find which one gives us the lowest loss function, we need another method to arrive at the minimum. 
+In machine learning, one of the core objectives is to build models that make accurate predictions, ie. reduce de loss function. However, building a good model isn't straightforward—it involves finding the optimal parameters (weights) that minimize errors, or in technical terms, minimize the "loss" of the model, that was defined previously. We cannot try all of the weights, since to find which one gives us the lowest loss function, we need another method to arrive at the minimum.
+
+Gradient descent is one of the most used method in machine learning used to minimize the loss function, in order to  improve model's accuracy. It's an iterative optimization technique that helps find the best values for the model's parameters by reducing the loss step by step.
+
+In practice, gradient descent works by calculating the gradient (or slope) of the loss function at a given point, indicating how much the loss would change if the parameters were adjusted. The model then updates its parameters in the opposite direction of this gradient, taking small steps to reduce the loss, ie improve the model. By repeating this process over many iterations, the model moves closer to the optimal solution where the loss is minimized.
+
+The loss doesn't need to be minimal, in fact is it often avoided, since it means that the model is too adjusted to the data, which means that we are overfitting.
+
+Consider a function $f(\theta)$, where $\theta$ represents the model's parameters. The goal is to minimize $f(\theta)$, which in machine learning represents the loss function.
+
+Mathematically, gradient descent updates the parameters $\theta$ as follows:
+
+$$
+\theta := \theta - \alpha \nabla_{\theta} f(\theta)
+$$
+
+- $\theta$ are the parameters of the model.
+- $\alpha$ is the learning rate, a small positive scalar determining the size of the steps taken during the update. It it one of the most important parameters. It is not necessarily constant: As the model becomes more accurate it doesn't need to change as much.
+- $\nabla_{\theta} f(\theta)$ is the gradient of the function $f$ with respect to the parameters $\theta$.
+
+The gradient $\nabla_{\theta} f(\theta)$ is a vector of partial derivatives of the function with respect to each parameter. The direction of the gradient points toward the steepest increase of the function, so moving in the opposite direction reduces the function's value. This process is repeated iteratively until convergence, meaning that the parameters $\theta$ reach a point where further updates produce negligible changes in the function's value.
+
+**Algorithmic implementation:**
+1. **Initialization**: Start with an initial guess for the parameters $\theta$.
+2. **Compute the Gradient**: Calculate the gradient of the function $f$ with respect to $\theta$.
+3. **Update the Parameters**: Adjust the parameters according to the update rule $\theta := \theta - \alpha \nabla_{\theta} f(\theta)$.
+4. **Repeat**: Continue updating the parameters until the gradient is close to zero or another stopping criterion is met (e.g., a predefined number of iterations).
+
+By following these steps, the algorithm gradually converges toward the values of $\theta$ that minimize the loss function, leading to an improved model.
+
 
 ## 4. Current results
 ### 4.1. Descriptive Statistics
+
 ### 4.2. Flaws and perspectives
 ## 5. Introducing Flint
 ### 5.1. Learning transfer strategy

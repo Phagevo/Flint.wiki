@@ -48,68 +48,22 @@ There's different types of layers in a Graph Transformer, and the point is that 
 
 ### 2.3. PocketGen Overview
 
-PocketGen is a deep generative model designed for the full-atom generation of protein pockets that bind specifically to target ligand molecules. Unlike previous methods that focus solely on either protein sequence or structure generation, PocketGen co-designs both the amino acid sequences and the 3D structures of the protein pocket region. This integrated approach ensures sequence-structure consistency and effective ligand binding.
+PocketGen is a deep generative model designed for the full-atom generation of protein pockets that bind specifically to target ligand molecules. Unlike previous methods that focus solely on either protein sequence or structure generation, it co-designs both the amino acid sequences and the 3D structures of the protein pocket region. This integrated approach ensures sequence-structure consistency and effective ligand binding. PocketGen formulates the pocket generation task as a conditional generation problem : it aims to learn the conditional probability $P(B \mid A \setminus B, M)$, where $B$ represents the set of pocket residues to be generated, $A \setminus B$ denotes the protein scaffold (the rest of the protein excluding the pocket region), and $M$ is the target ligand. 
 
-#### Conditional Generation Framework
+At the core of PocketGen is the equivariant bilevel graph transformer, a specialized neural network designed to capture multi-granularity interactions in protein-ligand complexes. The transformer operates on a geometric graph representation of the protein-ligand complex, where each residue or ligand is represented as a block (a set of atoms). The network consists of $L = 6$ layers, each comprising two main components (it's why we call it a "Bilevel" transformer). The first module is designed to compute attention at the atom-level and residue/ligand-level ; the second component is the Equivariant Feed-Forward Networks. They update atom representations and coordinates while preserving equivariance to 3D Euclidean transformations (such as rotation and translation). The total number of trainable parameters in the transformer is approximately 7 million, accounting for the weights in the attention mechanisms and feed-forward networks across all layers. Moreover, layer normalization is applied at each layer to stabilize and accelerate training.
 
-PocketGen formulates the pocket generation task as a conditional generation problem. It aims to learn the conditional probability $P(B \mid A \setminus B, M)$, where $B$ represents the set of pocket residues to be generated, $A \setminus B$ denotes the protein scaffold (the rest of the protein excluding the pocket region), and $M$ is the target ligand molecule. By conditioning on the existing protein scaffold and the ligand, PocketGen generates pocket sequences and structures that are compatible with the protein and have a high affinity for the ligand.
-
-#### Equivariant Bilevel Graph Transformer
-
-At the core of PocketGen is the equivariant bilevel graph transformer, a specialized neural network designed to capture multi-granularity interactions in protein-ligand complexes. The transformer operates on a geometric graph representation of the protein-ligand complex, where each residue or ligand is represented as a block (a set of atoms). The network processes both atom-level and residue/ligand-level interactions.
-
-The transformer consists of $L = 6$ layers, each comprising two main components. The first is the Bilevel Attention Module. This module computes attention at both the atom level and the residue/ligand level, allowing the model to focus on relevant interactions when generating new sequences and coordinates. Atom-level attention is computed for each pair of connected blocks $i$ and $j$. The model computes query ($Q_i$), key ($K_j$), and value ($V_j$) matrices using trainable weight matrices $W_Q$, $W_K$, $W_V \in \mathbb{R}^{d_h \times d_r}$, where $d_h = 128$ is the hidden dimension, and $d_r = 64$ is the reduced dimension.
-
-The attention scores are calculated using the relative positions of atoms and their features: $Q_i = H_i W_Q$, $K_j = H_j W_K$, and $V_j = H_j W_V$. The attention mechanism incorporates geometric information, such as relative coordinates $X_{ij}$ and distances $D_{ij}$, to inform the interaction strength. Radial basis functions (RBF) are applied to the distances to embed them into a higher-dimensional space.
-
-Residue/ligand-level attention is then aggregated from the atom-level attention scores to compute attention at the block level, capturing higher-level interactions between residues and ligands. The attention mechanism uses multi-head attention with $h = 4$ heads, enabling the model to capture different aspects of the interactions simultaneously.
-
-The second component is the Equivariant Feed-Forward Networks, which update atom representations $H_i$ and coordinates $X_i$ while preserving E(3)-equivariance (equivariance to 3D Euclidean transformations such as rotation and translation). The feed-forward networks consider the centroids of atom features and coordinates within each block: $h_c = \text{centroid}(H_i)$, $x_c = \text{centroid}(X_i)$. The updates are computed using $H_i' = H_i + \sigma_h(H_i, h_c, r_p)$ and $X_i' = X_i + \Delta x_p \sigma_x(H_i, h_c, r_p)$, where $\sigma_h$ and $\sigma_x$ are multi-layer perceptrons (MLPs), $\Delta x_p = X_i - x_c$, and $r_p$ is the RBF embedding of $\Delta x_p$.
-
-Layer normalization is applied at each layer to stabilize and accelerate training. The total number of trainable parameters in the transformer is approximately 7 million, accounting for the weights in the attention mechanisms and feed-forward networks across all layers.
-
-#### Sequence Refinement Module with Protein Language Models
-
-To ensure sequence-structure consistency and incorporate evolutionary knowledge, PocketGen integrates a sequence refinement module that leverages pretrained protein language models (pLMs) from the ESM family. Specifically, the ESM-2 model with 650 million parameters is used. However, to reduce computational overhead, only a lightweight structural adapter is fine-tuned during training. The structural adapter consists of Structure-Sequence Cross-Attention. This mechanism aligns the structural representations from the transformer with the sequence representations from the pLM. For each residue, the structural representation $h_i^{\text{struct}}$ is obtained by mean pooling over the atom features $H_i$. The sequence representation $h_i^{\text{seq}}$ is obtained from the pLM, where the pocket residues are initially masked.
-
-The cross-attention computes: $Q = H^{\text{seq}} W_Q$, $K = H^{\text{struct}} W_K$, $V = H^{\text{struct}} W_V$. The attention output is: $\text{CrossAttention}(Q, K, V) = \text{Softmax} \left( \frac{Q K^\top}{\sqrt{d_r}} \right) V$, where $W_Q$, $W_K$, $W_V \in \mathbb{R}^{d_h \times d_r}$ are trainable weights.
-
-Following the cross-attention, a Bottleneck Feed-Forward Network with an intermediate dimension of $d_r / 2 = 32$ is applied to introduce non-linearity and abstract representations. During training, only the adapter layers (which have approximately 0.9 million parameters) are fine-tuned, while the rest of the pLM remains frozen. This approach allows the model to benefit from the rich evolutionary information encoded in the pLM without the computational cost of training the entire language model.
-
-#### Training and Generation Protocol
-
-PocketGen is trained using a combination of losses: Sequence Loss (cross-entropy loss for pocket residue type prediction), Coordinate Loss (Huber loss for atom coordinate predictions, ensuring accurate geometry), and Structural Loss (Huber loss for bond lengths and angles, promoting realistic local structures). The model employs a recycling strategy during training, similar to techniques used in AlphaFold2, allowing for deeper networks without extra memory costs. The total number of training iterations is 5,000, using the Adam optimizer with a learning rate of 0.0001 and a batch size of 64.
-
-In the generation phase, PocketGen initializes the pocket region with estimated coordinates based on linear interpolations and extrapolations from known residues. The sequences are initialized with uniform distributions over amino acid types. The model performs three rounds of iterative refinement to generate the final pocket sequences and structures.
-
-
-> - Graph-Based Representation: The protein-ligand complex is represented as a graph, where nodes represent atoms or residues, and edges represent the interactions between them. This flexible representation allows the model to handle different sizes and types of molecules efficiently.
-
-> - Sequence Refinement with Protein Language Models: To ensure that the generated amino acid sequence is compatible with the predicted structure, PocketGen uses a protein language model (pLM). This model refines the sequence predictions based on known patterns in protein sequences, improving the likelihood that the protein will fold correctly.
-
-> [!NOTE]  
-> Need to specify layers, parameters, etc... and verify the graph-based computing, DONE (to be verified by Matheo)
+To ensure sequence-structure consistency and incorporate evolutionary knowledge, PocketGen integrates a sequence refinement module that leverages pretrained protein language models (pLMs) from the ESM family. Specifically, the ESM-2 model with 650 million parameters is used. However, to reduce computational overhead, only a lightweight structural adapter is fine-tuned during training. The structural adapter consists of Structure-Sequence Cross-Attention. This mechanism aligns the structural representations from the transformer with the sequence representations from the pLM. For each residue, the structural representation is obtained by mean pooling over the atom features. The sequence representation is obtained from ESM, where the pocket residues are initially masked.
 
 ## 3. Dive into the Model core
-
-> [!NOTE]  
-> No introduction here + this chapter (3) should be about PocketGen only
-
-Since our model is based on pocketgen we will now explain the pocketgen in greater detail. 
-
 ### 3.1. Feature space
 
-What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity and spacial coordinates.
+What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). All of that is described using a one-hot encoding (embedding vector). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity, etc. For example, ligand atoms receive an embedding representing the ligand molecule's identity and characteristics. To account for the position of each atom within its residue or ligand, a positional encoding is included, that indexes the atom within the block. 
 
-> A feature space allows the software to organize and represent data in a structured way so that machine learning algorithms can process it. Each feature (or variable) of your data is represented as a dimension in this space, and each data point is represented as a coordinate in this space, defined by the values of those features. In PocketGen, the feature space is crafted to capture all the essential chemical, physical, and geometric properties necessary for modeling protein-ligand interactions. This involves defining a "features" dictionary and a featurizer function that mathematically maps raw molecular data into high-dimensional representations suitable for neural network processing.
+The featurizer function $\phi$ mathematically maps each atom $a_{i,j}$ to its corresponding feature vector $h_{i,j}$ as follows:
 
-> Each atom $a_{i,j}$ in the protein-ligand complex is characterized by a feature vector $h_{i,j}$ that encapsulates various properties. The atom type encoding represents the elemental identity of the atom (e.g., carbon, nitrogen, oxygen) using a one-hot encoding or embedding vector. If there are $N_{\text{atom}}$ possible atom types, this feature occupies a vector space of dimension $N_{\text{atom}}$. For protein atoms, the residue or ligand type encoding captures the biochemical properties of the residue $a_i$, while ligand atoms receive an embedding representing the ligand molecule's identity and characteristics. To account for the position of each atom within its residue or ligand, a positional encoding $f_{\text{pos}}(j)$ is included, where $j$ indexes the atom within the block. This encoding helps the model recognize the structural role of each atom.
-
-> Scalar values representing the partial electric charge $q_{i,j}$ and the hybridization state $h_{i,j}$ of the atom are incorporated, providing information about the atom's electronic environment and bonding capabilities. Hydrophobicity and aromaticity features quantify the hydrophobic or hydrophilic nature ($\text{hydro}_{i,j}$) and aromatic character ($\text{arom}_{i,j}$) of the atom, which are critical for understanding non-covalent interactions.
-
-> The featurizer function $\phi$ mathematically maps each atom $a_{i,j}$ to its corresponding feature vector $h_{i,j}$ as follows:
-
-$\phi(a_{i,j}) = h_{i,j} = \text{Concat}(f_{\text{atom}}(a_{i,j}), f_{\text{residue}}(a_i), f_{\text{pos}}(j), q_{i,j}, h_{i,j}, \text{hydro}_{i,j}, \text{arom}_{i,j})$
+$$
+\phi(a_{i,j}) = h_{i,j} = \text{Concat}(f_{\text{atom}}(a_{i,j}), f_{\text{residue}}(a_i), f_{\text{pos}}(j), q_{i,j}, h_{i,j}, \text{hydro}_{i,j}, \text{arom}_{i,j})
+$$
 
 > This concatenation results in a high-dimensional vector $h_{i,j} \in \mathbb{R}^{d_h}$, where $d_h$ is the total dimensionality of the features, set to 128 in PocketGen. The featurizer function ensures that all relevant atomic properties are encoded in a numerical format suitable for the neural network. For each residue or ligand block $i$, the featurizer function aggregates the atom feature vectors into a matrix $H_i$:
 

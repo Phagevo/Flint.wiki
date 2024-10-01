@@ -210,6 +210,11 @@ $$
 
 ### 3.3. Gradient descent
 
+In the world of machine learning, one of the core objectives is to build models that make accurate predictions. However, building a perfect model isn't straightforward—it involves finding the optimal parameters (weights) that minimize errors, or in technical terms, minimize the "loss" of the model, that was defined previously. We cannot try all of the weights, since to find which one gives us the lowest loss function, we need another method to arrive at the minimum. 
+
+
+
+
 > [!NOTE]  
 > Need to talk here about how the gradient is calculated
 

@@ -144,7 +144,9 @@ Since our model is based on pocketgen we will now explain the pocketgen in great
 
 ### 3.1. Feature space
 
-In PocketGen, the feature space is meticulously crafted to capture all the essential chemical, physical, and geometric properties necessary for modeling protein-ligand interactions. This involves defining a comprehensive features dictionary and a featurizer function that mathematically maps raw molecular data into high-dimensional representations suitable for neural network processing.
+A feature space allows the software to organize and represent data in a structured way so that machine learning algorithms can process it. Each feature (or variable) of your data is represented as a dimension in this space, and each data point is represented as a coordinate in this space, defined by the values of those features.
+
+In PocketGen, the feature space is crafted to capture all the essential chemical, physical, and geometric properties necessary for modeling protein-ligand interactions. This involves defining a "features" dictionary and a featurizer function that mathematically maps raw molecular data into high-dimensional representations suitable for neural network processing.
 
 Each atom $a_{i,j}$ in the protein-ligand complex is characterized by a feature vector $h_{i,j}$ that encapsulates various properties. The atom type encoding represents the elemental identity of the atom (e.g., carbon, nitrogen, oxygen) using a one-hot encoding or embedding vector. If there are $N_{\text{atom}}$ possible atom types, this feature occupies a vector space of dimension $N_{\text{atom}}$. For protein atoms, the residue or ligand type encoding captures the biochemical properties of the residue $a_i$, while ligand atoms receive an embedding representing the ligand molecule's identity and characteristics. To account for the position of each atom within its residue or ligand, a positional encoding $f_{\text{pos}}(j)$ is included, where $j$ indexes the atom within the block. This encoding helps the model recognize the structural role of each atom.
 
@@ -194,8 +196,6 @@ with $\sigma_D$ being a learnable function applied to the distance embeddings. T
 
 The feed-forward networks update the atom features and coordinates while preserving E(3)-equivariance. The updates consider the centroids of atom features and coordinates within each block, ensuring that the transformations are consistent under rotations and translations.
 
-By defining a rich feature space and a precise featurizer function, PocketGen equips the neural network with comprehensive information about each atom's chemical identity, physical properties, and spatial relationships. This detailed representation is crucial for modeling the intricate interactions within protein-ligand complexes and enables the model to generate accurate, biologically plausible protein pockets capable of binding specific ligand molecules effectively. This mathematical formulation of the feature space and featurizer function ensures that PocketGen can capture the complex patterns necessary for successful protein pocket design, balancing the need for rigorous modeling with computational efficiency.
-
 
 > What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity and spacial coordinates.
 
@@ -204,9 +204,8 @@ By defining a rich feature space and a precise featurizer function, PocketGen eq
 
 ### 3.2. Loss function
 
-### 3.2. Loss Function
 
-In PocketGen, the loss function is meticulously designed to guide the model in generating protein pockets that are both structurally accurate and effective in binding target ligands. It balances three critical components:
+One might ask how the mathematical model knows if it's performing accurately or not. The loss function provides the model with such information: A low loss function means that the model is performing accurately. 
 
 $L = L_{\text{seq}} + \lambda_{\text{coord}} L_{\text{coord}} + \lambda_{\text{struct}} L_{\text{struct}},$
 

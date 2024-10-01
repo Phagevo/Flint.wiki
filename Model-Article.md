@@ -144,118 +144,69 @@ Since our model is based on pocketgen we will now explain the pocketgen in great
 
 ### 3.1. Feature space
 
-A feature space allows the software to organize and represent data in a structured way so that machine learning algorithms can process it. Each feature (or variable) of your data is represented as a dimension in this space, and each data point is represented as a coordinate in this space, defined by the values of those features.
+What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity and spacial coordinates.
 
-In PocketGen, the feature space is crafted to capture all the essential chemical, physical, and geometric properties necessary for modeling protein-ligand interactions. This involves defining a "features" dictionary and a featurizer function that mathematically maps raw molecular data into high-dimensional representations suitable for neural network processing.
+> A feature space allows the software to organize and represent data in a structured way so that machine learning algorithms can process it. Each feature (or variable) of your data is represented as a dimension in this space, and each data point is represented as a coordinate in this space, defined by the values of those features. In PocketGen, the feature space is crafted to capture all the essential chemical, physical, and geometric properties necessary for modeling protein-ligand interactions. This involves defining a "features" dictionary and a featurizer function that mathematically maps raw molecular data into high-dimensional representations suitable for neural network processing.
 
-Each atom $a_{i,j}$ in the protein-ligand complex is characterized by a feature vector $h_{i,j}$ that encapsulates various properties. The atom type encoding represents the elemental identity of the atom (e.g., carbon, nitrogen, oxygen) using a one-hot encoding or embedding vector. If there are $N_{\text{atom}}$ possible atom types, this feature occupies a vector space of dimension $N_{\text{atom}}$. For protein atoms, the residue or ligand type encoding captures the biochemical properties of the residue $a_i$, while ligand atoms receive an embedding representing the ligand molecule's identity and characteristics. To account for the position of each atom within its residue or ligand, a positional encoding $f_{\text{pos}}(j)$ is included, where $j$ indexes the atom within the block. This encoding helps the model recognize the structural role of each atom.
+> Each atom $a_{i,j}$ in the protein-ligand complex is characterized by a feature vector $h_{i,j}$ that encapsulates various properties. The atom type encoding represents the elemental identity of the atom (e.g., carbon, nitrogen, oxygen) using a one-hot encoding or embedding vector. If there are $N_{\text{atom}}$ possible atom types, this feature occupies a vector space of dimension $N_{\text{atom}}$. For protein atoms, the residue or ligand type encoding captures the biochemical properties of the residue $a_i$, while ligand atoms receive an embedding representing the ligand molecule's identity and characteristics. To account for the position of each atom within its residue or ligand, a positional encoding $f_{\text{pos}}(j)$ is included, where $j$ indexes the atom within the block. This encoding helps the model recognize the structural role of each atom.
 
-Scalar values representing the partial electric charge $q_{i,j}$ and the hybridization state $h_{i,j}$ of the atom are incorporated, providing information about the atom's electronic environment and bonding capabilities. Hydrophobicity and aromaticity features quantify the hydrophobic or hydrophilic nature ($\text{hydro}_{i,j}$) and aromatic character ($\text{arom}_{i,j}$) of the atom, which are critical for understanding non-covalent interactions.
+> Scalar values representing the partial electric charge $q_{i,j}$ and the hybridization state $h_{i,j}$ of the atom are incorporated, providing information about the atom's electronic environment and bonding capabilities. Hydrophobicity and aromaticity features quantify the hydrophobic or hydrophilic nature ($\text{hydro}_{i,j}$) and aromatic character ($\text{arom}_{i,j}$) of the atom, which are critical for understanding non-covalent interactions.
 
-The featurizer function $\phi$ mathematically maps each atom $a_{i,j}$ to its corresponding feature vector $h_{i,j}$ as follows:
+> The featurizer function $\phi$ mathematically maps each atom $a_{i,j}$ to its corresponding feature vector $h_{i,j}$ as follows:
 
 $\phi(a_{i,j}) = h_{i,j} = \text{Concat}(f_{\text{atom}}(a_{i,j}), f_{\text{residue}}(a_i), f_{\text{pos}}(j), q_{i,j}, h_{i,j}, \text{hydro}_{i,j}, \text{arom}_{i,j})$
 
-This concatenation results in a high-dimensional vector $h_{i,j} \in \mathbb{R}^{d_h}$, where $d_h$ is the total dimensionality of the features, set to 128 in PocketGen. The featurizer function ensures that all relevant atomic properties are encoded in a numerical format suitable for the neural network.
-
-For each residue or ligand block $i$, the featurizer function aggregates the atom feature vectors into a matrix $H_i$:
+> This concatenation results in a high-dimensional vector $h_{i,j} \in \mathbb{R}^{d_h}$, where $d_h$ is the total dimensionality of the features, set to 128 in PocketGen. The featurizer function ensures that all relevant atomic properties are encoded in a numerical format suitable for the neural network. For each residue or ligand block $i$, the featurizer function aggregates the atom feature vectors into a matrix $H_i$:
 
 $H_i = \begin{bmatrix} h_{i,1}^\top \\ h_{i,2}^\top \\ \vdots \\ h_{i,n_i}^\top \end{bmatrix} \in \mathbb{R}^{n_i \times d_h}$
 
-where $n_i$ is the number of atoms in block $i$. The corresponding atom coordinates are compiled into a matrix $X_i \in \mathbb{R}^{n_i \times 3}$, capturing the 3D spatial positions.
+> where $n_i$ is the number of atoms in block $i$. The corresponding atom coordinates are compiled into a matrix $X_i \in \mathbb{R}^{n_i \times 3}$, capturing the 3D spatial positions.
 
-To capture the interactions between atoms, PocketGen computes relative geometric features for pairs of connected blocks $(i, j)$. The relative position between atoms $p$ in block $i$ and $q$ in block $j$ is given by:
+> To capture the interactions between atoms, PocketGen computes relative geometric features for pairs of connected blocks $(i, j)$. The relative position between atoms $p$ in block $i$ and $q$ in block $j$ is given by:
 
 $\Delta X_{ij}[p,q] = x_{i,p} - x_{j,q}$
 
-The Euclidean distance between these atoms is:
+> The Euclidean distance between these atoms is:
 
 $D_{ij}[p,q] = \|\Delta X_{ij}[p,q]\|_2$
 
-These distances are embedded using radial basis functions (RBF) to create a continuous and differentiable representation:
+> These distances are embedded using radial basis functions (RBF) to create a continuous and differentiable representation:
 
 $\text{RBF}(D_{ij}[p,q]) = \left[ \exp\left(-\beta (D_{ij}[p,q] - \mu_k)^2\right) \right]_{k=1}^K$
 
-where $\beta$ is a scaling parameter, $\mu_k$ are the centers of the RBFs, and $K$ is the number of kernels.
-
-Edges between blocks are associated with features $e_{ij}$ that encapsulate information about the relationships between blocks, such as bond types and spatial orientations. The featurizer function for edges $\phi_e$ maps a pair of blocks to their edge feature vector:
+> where $\beta$ is a scaling parameter, $\mu_k$ are the centers of the RBFs, and $K$ is the number of kernels. Edges between blocks are associated with features $e_{ij}$ that encapsulate information about the relationships between blocks, such as bond types and spatial orientations. The featurizer function for edges $\phi_e$ maps a pair of blocks to their edge feature vector:
 
 $e_{ij} = \phi_e(i,j) = \text{Concat}(\text{RBF}(\|x_{C\alpha i} - x_{C\alpha j}\|_2), \text{BondType}(i,j), \text{Orientation}(i,j))$
 
-This edge feature vector provides the model with information about the distances between $C_\alpha$ atoms, the type of chemical bonds, and the relative orientation of the blocks.
+> This edge feature vector provides the model with information about the distances between $C_\alpha$ atoms, the type of chemical bonds, and the relative orientation of the blocks.
 
-These features are integrated into the attention mechanisms and feed-forward networks of the equivariant bilevel graph transformer. The atom-level attention scores between blocks $i$ and $j$ are calculated using the query, key, and value matrices derived from the atom feature matrices $H_i$ and $H_j$:
+> These features are integrated into the attention mechanisms and feed-forward networks of the equivariant bilevel graph transformer. The atom-level attention scores between blocks $i$ and $j$ are calculated using the query, key, and value matrices derived from the atom feature matrices $H_i$ and $H_j$:
 
 $Q_i = H_i W_Q, \quad K_j = H_j W_K, \quad V_j = H_j W_V$
 
-where $W_Q, W_K, W_V \in \mathbb{R}^{d_h \times d_r}$ are trainable weight matrices, and $d_r$ is the reduced dimension. The attention scores incorporate the RBF-embedded distances:
+> where $W_Q, W_K, W_V \in \mathbb{R}^{d_h \times d_r}$ are trainable weight matrices, and $d_r$ is the reduced dimension. The attention scores incorporate the RBF-embedded distances:
 
 $R_{ij} = \frac{1}{d_r} (Q_i K_j^\top + \sigma_D(\text{RBF}(D_{ij})))$
 
-with $\sigma_D$ being a learnable function applied to the distance embeddings. The attention weights $\alpha_{ij}$ are then computed using a softmax function over $R_{ij}$.
-
-The feed-forward networks update the atom features and coordinates while preserving E(3)-equivariance. The updates consider the centroids of atom features and coordinates within each block, ensuring that the transformations are consistent under rotations and translations.
-
-
-> What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity and spacial coordinates.
+> with $\sigma_D$ being a learnable function applied to the distance embeddings. The attention weights $\alpha_{ij}$ are then computed using a softmax function over $R_{ij}$. The feed-forward networks update the atom features and coordinates while preserving E(3)-equivariance. The updates consider the centroids of atom features and coordinates within each block, ensuring that the transformations are consistent under rotations and translations.
 
 > [!NOTE]  
-> Now this part needs to describe the features dictionary AND the featurizer function in maths terms, DONE (to be verified)
-
+> Now this part should be rephrased to fit in 2-3 dense paragraphs, with 2 to 4 condensed math expressions
 ### 3.2. Loss function
 
+$$
+L = L_{\text{seq}} + \lambda_{\text{coord}} L_{\text{coord}} + \lambda_{\text{struct}} L_{\text{struct}}
+$$
 
-One might ask how the mathematical model knows if it's performing accurately or not. The loss function provides the model with such information: A low loss function means that the model is performing accurately. 
+$$
+L = -\frac{1}{n} \sum_{\text{residues}}^{n} P \log \hat{P} + \lambda_{\text{coord}}(\frac{1}{m} \sum_{\text{atoms}}^{m} \ell_\delta (\hat{X}, X)) + \lambda_{\text{struct}}(\sum_{\text{bonds}} \ell_\delta(\hat{B}, B) + \sum_{\text{angles}} \ell_\delta (\hat{A}, A))
+$$
 
-$L = L_{\text{seq}} + \lambda_{\text{coord}} L_{\text{coord}} + \lambda_{\text{struct}} L_{\text{struct}},$
+Let's try to understand it by expliciting these terms : $$L_{\text{seq}}$$ is the sequence prediction loss, which encourages the model to predict the correct amino acid sequences for the pocket residues using cross-entropy loss ; where $$P$$ is the true amino acid (one-hot encoded), and $$\hat{P}$$ is the predicted probability distribution over amino acids. $$L_{\text{coord}}$$ is the coordinate prediction loss, that ensures the predicted atomic positions are accurate, by applying the Huber  loss function (defined below) to the predicted ($$\hat{X}$$) and true ($$X$$) coordinates. Then, $$L_{\text{struct}}$$ is the structural regularization loss, added to maintain chemical plausibility by penalizing deviations in bond lengths and angles from standard values. It is calculated using the same principle as $$L_\text{coord}$$ for predicted bonds angles and lengths. Finally, $$\lambda$$ factors act like weights that balance the contributions of each term.
 
-where $L_{\text{seq}}$ is the sequence prediction loss, $L_{\text{coord}}$ is the coordinate prediction loss, and $L_{\text{struct}}$ is the structural regularization loss. The terms $\lambda_{\text{coord}}$ and $\lambda_{\text{struct}}$ are weighting factors that balance the contributions of each loss term.
-
-#### Sequence Prediction Loss ($L_{\text{seq}}$)
-
-This term encourages the model to predict the correct amino acid sequences for the pocket residues using cross-entropy loss:
-
-$L_{\text{seq}} = -\frac{1}{N} \sum_{i=1}^{N} p_i \log \hat{p}_i,$
-
-where $N$ is the number of residues, $p_i$ is the true amino acid (one-hot encoded), and $\hat{p}_i$ is the predicted probability distribution over amino acids.
-
-#### Coordinate Prediction Loss ($L_{\text{coord}}$)
-
-To ensure that the predicted atomic positions are accurate, the model employs the Huber loss function:
-
-$L_{\text{coord}} = \frac{1}{M} \sum_{j=1}^{M} \ell_\delta (\hat{X}_j, X_j),$
-
-where $M$ is the total number of atoms, $\hat{X}_j$ are the predicted coordinates, $X_j$ are the true coordinates, and $\ell_\delta(a,b)$ is the Huber loss defined as:
-
-$\ell_\delta(a, b) = \begin{cases} \frac{1}{2} (a - b)^2 & \text{if } |a - b| \leq \delta, \\ \delta |a - b| - \frac{1}{2} \delta^2 & \text{otherwise.} \end{cases}$
-
-#### Structural Regularization Loss ($L_{\text{struct}}$)
-
-This loss maintains chemical plausibility by penalizing deviations in bond lengths and angles from standard values:
-
-$L_{\text{struct}} = \sum_{\text{bonds}} \ell_\delta (\text{Predicted Length}, \text{Standard Length}) + \sum_{\text{angles}} \ell_\delta (\text{Predicted Angle}, \text{Standard Angle}).$
-
-By integrating these components, PocketGen effectively generates protein pockets that are sequence-accurate, structurally sound, and capable of binding target ligands. This balanced approach ensures that the designed proteins are both scientifically valid and practical for real-world applications.
-
-> The scoring function is Flint's way of evaluating how good a particular protein pocket design is. It combines several factors to give an overall score that guides the optimization process. 
-
-> **Components of the Scoring Function:**
-
-> 1. Binding Affinity (Docking Score, the most important constraint):
-
-> - AutoDock Vina Score: This score predicts how well the ligand fits into the protein pocket. A lower score indicates a stronger, more favorable binding.
-
-> 2. Structural Validity Penalties:
-
-> - Avoiding Steric Clashes: Ensures atoms aren't unrealistically close together, which would be physically impossible.
-
-> - Realistic Bond Lengths and Angles: Enforces that the chemical bonds and angles in the protein follow known chemical standards.
-
-> - Protein Stability: Maintains the overall structure necessary for the protein to function properly.
-
-> 3. Regularization Terms:
-
-> - Promoting Diversity: Encourages the generation of varied protein designs to explore different possibilities.
+$$
+\ell_\delta(a, b) = \begin{cases} \frac{1}{2} (a - b)^2 & \text{if } |a - b| \leq \delta, \\ \delta |a - b| - \frac{1}{2} \delta^2 & \text{otherwise.} \end{cases}
+$$
 
 ### 3.3. Gradient descent
 

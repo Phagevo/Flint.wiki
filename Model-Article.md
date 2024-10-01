@@ -59,49 +59,22 @@ To ensure sequence-structure consistency and incorporate evolutionary knowledge,
 
 What we call "features" are essentially the set of all the information that the model uses to understand the world and make predictions ; and it's often modelized as a high-dimensional tensor of decimal numbers. In our case, each atom is represented by a vector containing 38 different features : in machine learning terms, we would have say that PocketGen's features dimension size is 38. These features capture various chemical and physical properties necessary for accurate modeling. First, it identifies the atom's element, such as (C), (N), (O), (S), (Se), and even detailed types like alpha-carbon (C*). All of that is described using a one-hot encoding (embedding vector). Then, in-depth description of what is happening during the interaction is added : how the atom is bonded, its partial charge, hybridization state, hydrophobicity, aromaticity, etc. For example, ligand atoms receive an embedding representing the ligand molecule's identity and characteristics. To account for the position of each atom within its residue or ligand, a positional encoding is included, that indexes the atom within the block. 
 
-The featurizer function $\phi$ mathematically maps each atom $a_{i,j}$ to its corresponding feature vector $h_{i,j}$ as follows:
+The featurizer function $\phi$ mathematically maps each atom $a_{i,j}$ to its corresponding feature vector $h_{i,j}$ as follows (see below). This concatenation results in a high-dimensional vector $h_{i,j} \in \mathbb{R}^{d_h}$, where $d_h$ is the total dimensionality of the features, set to 128 in PocketGen. The featurizer function ensures that all relevant atomic properties are encoded in a numerical format suitable for the neural network. For each residue or ligand block $i$, it aggregates the atom feature vectors into a matrix $H_i$, and the corresponding atom coordinates are compiled into a matrix $X_i \in \mathbb{R}^{n_i \times 3}$, therefore capturing the 3D spatial positions.
 
 $$
-\phi(a_{i,j}) = h_{i,j} = \text{Concat}(f_{\text{atom}}(a_{i,j}), f_{\text{residue}}(a_i), f_{\text{pos}}(j), q_{i,j}, h_{i,j}, \text{hydro}_{i,j}, \text{arom}_{i,j})
+\phi(a_{i,j}) = h_{i,j} = \text{Concat}(f_{\text{atom}}(a_{i,j}), f_{\text{residue}}(a_i), f_{\text{pos}}(j), q_{i,j}, h_{i,j}, \text{hydro}_{i,j}, \text{arom}_{i,j}) 
 $$
 
-> This concatenation results in a high-dimensional vector $h_{i,j} \in \mathbb{R}^{d_h}$, where $d_h$ is the total dimensionality of the features, set to 128 in PocketGen. The featurizer function ensures that all relevant atomic properties are encoded in a numerical format suitable for the neural network. For each residue or ligand block $i$, the featurizer function aggregates the atom feature vectors into a matrix $H_i$:
+To describe the interactions between atoms, PocketGen computes relative geometric features for pairs of connected blocks $(i, j)$. Basically, distance and euclidian distance are computed and then embedded using radial basis function (RBF) to create a continuous and differentiable representation. Here, $\beta$ is a scaling parameter, $\mu_k$ are the centers of the RBFs, and $K$ is the number of kernels :
 
-$H_i = \begin{bmatrix} h_{i,1}^\top \\ h_{i,2}^\top \\ \vdots \\ h_{i,n_i}^\top \end{bmatrix} \in \mathbb{R}^{n_i \times d_h}$
+$$
+\text{RBF}(D_{ij}[p,q]) = \left[ \exp\left(-\beta (D_{ij}[p,q] - \mu_k)^2\right) \right]_{k=1}^K
+$$
 
-> where $n_i$ is the number of atoms in block $i$. The corresponding atom coordinates are compiled into a matrix $X_i \in \mathbb{R}^{n_i \times 3}$, capturing the 3D spatial positions.
-
-> To capture the interactions between atoms, PocketGen computes relative geometric features for pairs of connected blocks $(i, j)$. The relative position between atoms $p$ in block $i$ and $q$ in block $j$ is given by:
-
-$\Delta X_{ij}[p,q] = x_{i,p} - x_{j,q}$
-
-> The Euclidean distance between these atoms is:
-
-$D_{ij}[p,q] = \|\Delta X_{ij}[p,q]\|_2$
-
-> These distances are embedded using radial basis functions (RBF) to create a continuous and differentiable representation:
-
-$\text{RBF}(D_{ij}[p,q]) = \left[ \exp\left(-\beta (D_{ij}[p,q] - \mu_k)^2\right) \right]_{k=1}^K$
-
-> where $\beta$ is a scaling parameter, $\mu_k$ are the centers of the RBFs, and $K$ is the number of kernels. Edges between blocks are associated with features $e_{ij}$ that encapsulate information about the relationships between blocks, such as bond types and spatial orientations. The featurizer function for edges $\phi_e$ maps a pair of blocks to their edge feature vector:
-
-$e_{ij} = \phi_e(i,j) = \text{Concat}(\text{RBF}(\|x_{C\alpha i} - x_{C\alpha j}\|_2), \text{BondType}(i,j), \text{Orientation}(i,j))$
-
-> This edge feature vector provides the model with information about the distances between $C_\alpha$ atoms, the type of chemical bonds, and the relative orientation of the blocks.
-
-> These features are integrated into the attention mechanisms and feed-forward networks of the equivariant bilevel graph transformer. The atom-level attention scores between blocks $i$ and $j$ are calculated using the query, key, and value matrices derived from the atom feature matrices $H_i$ and $H_j$:
-
-$Q_i = H_i W_Q, \quad K_j = H_j W_K, \quad V_j = H_j W_V$
-
-> where $W_Q, W_K, W_V \in \mathbb{R}^{d_h \times d_r}$ are trainable weight matrices, and $d_r$ is the reduced dimension. The attention scores incorporate the RBF-embedded distances:
-
-$R_{ij} = \frac{1}{d_r} (Q_i K_j^\top + \sigma_D(\text{RBF}(D_{ij})))$
-
-> with $\sigma_D$ being a learnable function applied to the distance embeddings. The attention weights $\alpha_{ij}$ are then computed using a softmax function over $R_{ij}$. The feed-forward networks update the atom features and coordinates while preserving E(3)-equivariance. The updates consider the centroids of atom features and coordinates within each block, ensuring that the transformations are consistent under rotations and translations.
+### 3.2. Loss function
 
 > [!NOTE]  
-> Now this part should be rephrased to fit in 2-3 dense paragraphs, with 2 to 4 condensed math expressions
-### 3.2. Loss function
+> Need an introduction
 
 $$
 L = L_{\text{seq}} + \lambda_{\text{coord}} L_{\text{coord}} + \lambda_{\text{struct}} L_{\text{struct}}

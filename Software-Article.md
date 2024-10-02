@@ -35,10 +35,12 @@ To use the ADCD tool, simply paste your DNA sequence into the provided input box
 # Flint
 ## Hackaton
 
-Once upon a time, even before the team's regristration at iGem, some curious developers from our college started an ambitious project : the rewriting and fine-tuning of a protein receptor design deep learning model. At this time, they had less than a week to build and present their idea. After a lot of research, hard-work, pizzas and sleepless nights, a first release was born ! Some parameters of the original model had been tweaked in order to enhance the inference results ; and it worked ! The model outputted successfully its first significatively different mutant receptor. These results conduced the team to conceive what has now became Phagevo, our team for iGem competition. After being ordered and tested by the wet lab, the mutants revealed a mid-level effectiveness, but still promising.
+Once upon a time, even before the team's regristration at iGem, some curious developers from our college started an ambitious project : the rewriting and fine-tuning of a protein receptor design deep learning model. At this time, they had less than a week to build and present their idea. After a lot of research, hard-work, pizzas and sleepless nights, a first release was born ! Some parameters of the original model had been tweaked in order to enhance the inference results ; and it worked ! The model outputted successfully its first significatively different mutant receptor. These results conduced the team to conceive what has now became Phagevo, our team for iGem competition. After being ordered and tested by the wet lab, the mutants revealed a mid-level effectiveness, but still promising...
 
 ## New implementation
-A few months later, 
+A few months later, building on the success of our early efforts at the hackathon, Flint is the next step in refining our protein receptor design model. With the lessons learned from the initial release, we’ve reimagined the approach, incorporating more sophisticated predictions for allosteric effects and designing a modular user interface to provide greater flexibility in mutation and docking settings. Flint isn’t just a continuation—it’s a more precise and user-friendly tool aimed at producing mutants with enhanced ligand binding specificity. While the initial hackathon results were promising, Flint now takes the project further, providing deeper insight and greater control for researchers working with complex protein interactions.
+
+
 ## Usage
 
 Flint is designed to be run from the command line, allowing for easy integration into protein modeling pipelines. Below is a step-by-step guide to executing Flint and generating receptor mutations with improved ligand binding affinity.

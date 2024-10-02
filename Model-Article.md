@@ -75,9 +75,6 @@ $$
 
 ### 3.2. Loss function
 
-> [!NOTE]  
-> Need an introduction
-
 Loss functions play a key role in machine learning because they measure how far off a model's predictions are from the actual results. They provide a clear way to assess how well or poorly the model is doing. By calculating the error in predictions, the loss function gives a number that the model uses to improve itself.
 
 The main purpose of a loss function is to guide the model during training. As the model learns, it adjusts its internal settings to try and minimize the loss, which leads to better predictions. Without loss functions, there would be no systematic way for the model to improve its accuracy. Here is the loss function for our model:
@@ -133,11 +130,35 @@ By following these steps, the algorithm gradually converges toward the values of
 ### 4.1. Descriptive Statistics
 
 ### 4.2. Flaws and perspectives
+
+PocketGen has been useful in generating protein pocket mutants to improve ligand binding specificity, but its limitations are significant. Flint will address these issues, moving beyond the current bounds and helping refine computational protein-ligand interactions.
+
+**Allosteric Effects**
+PocketGen’s primary flaw is its failure to predict allosteric effects: the nonlocal interactions between distant protein regions that can dramatically alter ligand binding. This is not trivial. Allosteric regulation influences protein function in complex systems and can be essential for improving ligand binding beyond obvious proximal residue mutations. PocketGen is fine at direct-contact mutation but remains blind to non-obvious, long-range interactions that could result in better binding through indirect pathways, rendering it suboptimal in more complex scenarios.
+
+The problem here, conceptually, is that PocketGen treats proteins as modular entities, each component somewhat independent, when in reality, proteins are not neatly divisible. Binding affinities are not simply additive from the sum of parts; there is emergent behavior resulting from allosteric effects, which requires modeling on a whole-protein level rather than focusing on merely local interactions.
+
+**Sequence-Structure Consistency**
+PocketGen faces challenges in ensuring that its co-designed sequences actually fold into the intended 3D structures. This is a classic problem: sequence design and structural prediction are often treated as distinct problems, but they are coupled—errors in sequence prediction can propagate into structural failures, especially with large, flexible pockets. This compromises stability and undermines confidence in predictions. Sequence-structure consistency is, at the core, a generalization issue—predictive accuracy deteriorates as the complexity or flexibility of the target increases, and current methods are insufficiently robust.
+
+
+**Generalization to Novel Proteins**
+PocketGen does well with the familiar, but with new proteins or less characterized ligands, performance drops off. This happens because the model has a baked-in bias from its training set, overfitting to well-understood, highly characterized proteins, which makes sense—this is where the bulk of biological data lies. However, this bias limits its ability to generalize beyond that set. When confronting novel proteins or unfamiliar sequences, it reverts to learned heuristics that may not apply. This is problematic for practical use, as real-world biological research often focuses precisely on these uncharacterized outliers.
+
+
+**User Interface Constraints**
+One of the more mundane yet impactful limitations of PocketGen is its user interface. The UI lacks flexibility, preventing advanced users from fully controlling mutation parameters or docking configurations. This is a familiar tale in bioinformatics: software that excels technically yet frustrates users because of a clunky, opaque interface. For iterative workflows—especially in mutation design and docking—the ability to customize, visualize, and manipulate processes in real-time is critical but largely absent here.
+
+
+**Docking Accuracy and Computational Cost**
+PocketGen's reliance on docking algorithms like AutoDock Vina reveals another, but rather minor flaw: its performance on proteins with dynamic binding sites or highly flexible ligands can degrade substantially. Coupled with the computational cost of iterative mutation and docking cycles, particularly for larger proteins, this limits its utility in practical research settings. These weaknesses manifest as a drag on both time and accuracy, forcing researchers into trade-offs between speed and precision—trade-offs that are not acceptable when dealing with high-stakes biological research.
+
+We do not claim that all issues will be solved in ou version of the model. 
+
 ## 5. Introducing Flint
 ### 5.1. Learning transfer strategy
 ### 5.2. New scoring function
 ### 5.3. Model training
-### 5.4. Outstanding remarks
 ## 6. Comparative results
 ### 6.1. Descriptive Statistics
 ### 6.2. Flaws and perspectives

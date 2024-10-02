@@ -1,5 +1,12 @@
 # 1. Introduction
 
+In the realm of synthetic biology and protein engineering, the quest to create optimized biological systems often comes down to refining the tools we use. This joint article introduces two such tools—Flint and ADCD—each born out of a need for more precise, accessible, and effective computational models. Developed through a combination of hard work, creativity, and collaboration, these tools seek to enhance protein receptor design and codon modification, offering practical solutions to complex biological problems.
+
+Flint is the direct evolution of a project initially conceived during a hackathon, where the team successfully tweaked existing models to generate promising protein receptor mutants. Building on this, Flint now provides a more sophisticated and user-friendly platform for improving receptor-ligand interactions. But more on that later ...
+
+Meanwhile, ADCD offers a unique exploration into codon modifications, designed to showcase the theoretical underpinnings of PhageVO by allowing users to manipulate DNA sequences and observe potential changes. Together, these tools form a powerful duo, aiming to streamline and simplify key processes in synthetic biology, from receptor design to genetic modification.
+
+
 # 2. AD / CD
 ## The why ? 
 At ADCD, we’re working on a tool that showcases the potential of PhageVO by allowing users to explore codon changes that would happen theoretically. The idea is straightforward: input a DNA sequence, and our tool will provide possible codon modifications using CD or AD, in forward or reverse orientations, either individually or in combination. This project aims to illustrate the theoretical applications of PhageVO, offering insights into codon adjustments in a user-friendly and accessible way. We’re focused on delivering a clear demonstration of how these modifications can work in practice, while keeping things practical and informative.

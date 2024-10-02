@@ -19,11 +19,6 @@ The code implements several core functions that allow users to paste a DNA seque
 
 - seqAn(): This is the main function that runs the analysis. It retrieves the user's input, processes the sequence with the selected changes, and then updates the page with the resulting sequences and changes.
 
-- compareSeqences(input, output): This function compares the original DNA sequence with the modified one. It visually highlights the differences between the two sequences, including the resulting amino acid translations.
-
-- diffCodons(cA, cB): This function compares two codons and highlights the differences by underlining the changed nucleotides. It is used by compareSeqences() to make the comparison clear.
-
-- switchSeqAn(): This function takes the result of the sequence analysis and uses it as the new input for further modifications. It helps users chain analyses by applying successive changes.
 
 These functions work together to enable the ADCD tool to analyze DNA sequences, apply modifications, and present the results in a clear and interactive format.
 

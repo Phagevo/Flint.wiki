@@ -129,7 +129,23 @@ By following these steps, the algorithm gradually converges toward the values of
 ## 4. Current results
 ### 4.1. Descriptive Statistics
 
-### 4.2. Flaws and perspectives
+You will find here a summary of one of the runs for the protein XylS Wild Type, and the ligand PA:
+| ID         | delta_G  | Kd              | mutations (AA) |
+|------------|----------|-----------------|----------------|
+| original   | -12.0660 | 7.19e+08        | 0              |
+| mutant_0   | -6.7186  | 1.12e+05        | 4              |
+| mutant_1   | -6.5560  | 3.17e+05        | 4              |
+| mutant_2   | -6.1796  | 3.46e+04        | 4              |
+| mutant_3   | -13.0210 | 4.25e+09        | 5              |
+| mutant_4   | -7.6204  | 5.16e+07        | 2              |
+| mutant_5   | -12.0160 | 3.70e+07        | 4              |
+| mutant_6   | -10.1612 | 1.28e+09        | 3              |
+| mutant_7   | -6.5194  | 7.16e+08        | 4              |
+
+Most mutants have poorer affinity than the original protein, but some have equal (see mutant_5) or even better affinity (see mutant_3).
+
+
+### 4.2. Flaws
 
 PocketGen has been useful in generating protein pocket mutants to improve ligand binding specificity, but its limitations are significant. Here is a non-exhaustive list of some of the issues the model faces: 
 

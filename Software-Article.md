@@ -20,7 +20,8 @@ Flint is designed to be run from the command line, allowing for easy integration
 To run Flint, use the following command:
 
 ```bash
-python main.py --receptor <receptor.pdb> --ligand <ligand.sdf> --output <output_directory>```
+python main.py --receptor <receptor.pdb> --ligand <ligand.sdf> --output <output_directory>
+```
 
 with:
 - <receptor.pdb>: The file path to the input protein receptor in PDB format.
@@ -31,7 +32,8 @@ with:
 Assuming you have already set up the environment and downloaded all necessary dependencies, here's an example of how to use Flint:
 
 ```bash
-python main.py --receptor example_receptor.pdb --ligand example_ligand.sdf --output results/```
+python main.py --receptor example_receptor.pdb --ligand example_ligand.sdf --output results/
+```
 
 This will generate a series of mutated receptor proteins, score them based on their affinity with the ligand, and output the results in the results/ directory.
 

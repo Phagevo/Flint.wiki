@@ -131,7 +131,7 @@ By following these steps, the algorithm gradually converges toward the values of
 
 ### 4.2. Flaws and perspectives
 
-PocketGen has been useful in generating protein pocket mutants to improve ligand binding specificity, but its limitations are significant. Flint will address these issues, moving beyond the current bounds and helping refine computational protein-ligand interactions.
+PocketGen has been useful in generating protein pocket mutants to improve ligand binding specificity, but its limitations are significant. Here is a non-exhaustive list of some of the issues the model faces: 
 
 **Allosteric Effects**
 PocketGen’s primary flaw is its failure to predict allosteric effects: the nonlocal interactions between distant protein regions that can dramatically alter ligand binding. This is not trivial. Allosteric regulation influences protein function in complex systems and can be essential for improving ligand binding beyond obvious proximal residue mutations. PocketGen is fine at direct-contact mutation but remains blind to non-obvious, long-range interactions that could result in better binding through indirect pathways, rendering it suboptimal in more complex scenarios.
